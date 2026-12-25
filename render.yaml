@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: scratch-invite-tool
+    runtime: python
+    plan: starter            # 永続ディスクは有料プラン（Starter以上）が必要
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app --workers 1 --threads 8 --timeout 120 --bind 0.0.0.0:$PORT
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.6
+      - key: SECRET_KEY
+        generateValue: true      # セッション暗号化キーを自動生成
+      - key: DATA_DIR
+        value: /var/data         # 招待済み履歴の保存先（ディスク上）
+      - key: APP_USER            # ログイン用ユーザー名（自分で決める）
+        sync: false
+      - key: APP_PASS            # ログイン用パスワード（自分で決める）
+        sync: false
+    disk:
+      name: invite-data
+      mountPath: /var/data
+      sizeGB: 1
